@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>RAXZxRATT</title>
+
+<style>
+body{margin:0;background:#020617;color:white;font-family:Arial;text-align:center;}
+
+h1{
+  background:linear-gradient(red,white);
+  -webkit-background-clip:text;
+  color:transparent;
+}
+
+/* BUTTON */
+.big{
+ display:block;
+ width:90%;
+ margin:10px auto;
+ padding:18px;
+ background:red;
+ border:none;
+ border-radius:12px;
+ color:white;
+ box-shadow:0 0 15px red;
+}
+
+/* BACK */
+.back{background:#333;}
+
+/* CARD */
+.card{
+ background:#111;
+ margin:10px;
+ padding:10px;
+ border:1px solid red;
+ border-radius:10px;
+}
+
+/* PAGE */
+.page{display:none;}
+
+/* SCROLL */
+.scroll{
+ height:260px;
+ overflow:auto;
+ border:1px solid red;
+ padding:10px;
+ text-align:left;
+}
+
+/* LOADING BAR */
+.bar{
+ width:80%;
+ height:20px;
+ background:#222;
+ margin:10px auto;
+ border-radius:10px;
+}
+
+.fill{
+ height:100%;
+ width:0%;
+ border-radius:10px;
+}
+
+/* SIM */
+.sim{color:yellow;font-size:12px;}
+</style>
+</head>
+
+<body>
+
+<h1>RAXZxRATT</h1>
+<p class="sim">⚠ JANGAN SALAH GUNAKAN ⚠</p>
+
+<!-- HOME -->
+<div id="home">
+<input id="inputNomor" placeholder="Masukan Nomor HP">
+<button class="big" onclick="tambah()"> TAMBAH HP</button>
+
+<input id="search" placeholder="Cari..." onkeyup="cari()">
+<div id="list"></div>
+</div>
+
+<!-- DETAIL -->
+<div id="detailPage" class="page">
+<button class="big back" onclick="backHome()">⬅</button>
+<h3 id="info"></h3>
+
+<button class="big" onclick="openPage('lockPage')"> LOCK</button>
+<button class="big" onclick="openPage('otpPage')">OTP</button>
+<button class="big" onclick="openPage('nglPage')">NGL</button>
+<button class="big" onclick="openPage('resetPage')">RESET</button>
+<button class="big" onclick="openPage('bugPage')">BUG</button>
+<button class="big" onclick="openPage('kuotaPage')">KUOTA</button>
+<button class="big" onclick="openPage('locPage')">LOCATION</button>
+<button class="big" onclick="openPage('smsPage')">SMS</button>
+<button class="big" onclick="openPage('emailPage')">EMAIL</button>
+<button class="big" onclick="openPage('chatPage')">CHAT</button>
+</div>
+
+<!-- LOCK -->
+<div id="lockPage" class="page">
+<button class="big back" onclick="backDetail()">⬅</button>
+<input id="lockText" placeholder="Teks">
+<input id="lockPin" placeholder="PIN">
+<button class="big" onclick="lock()">KUNCI</button>
+</div>
+
+<!-- OTP -->
+<div id="otpPage" class="page">
+<button class="big back" onclick="backDetail()">⬅</button>
+<input id="otpNomor" placeholder="Masukan Nomor">
+<input id="otpJumlah" placeholder="Jumlah">
+<button class="big" onclick="startLoading('otp')">SUBMIT</button>
+
+<div class="bar"><div id="otpBar" class="fill"></div></div>
+<p id="otpOut"></p>
+</div>
+
+<!-- NGL -->
+<div id="nglPage" class="page">
+<button class="big back" onclick="backDetail()">⬅</button>
+<input id="nglUser" placeholder="Masukan Username">
+<input id="nglJumlah" placeholder="Jumlah">
+<button class="big" onclick="startLoading('ngl')">SUBMIT</button>
+
+<div class="bar"><div id="nglBar" class="fill"></div></div>
+<p id="nglOut"></p>
+</div>
+
+<!-- RESET -->
+<div id="resetPage" class="page">
+<button class="big back" onclick="backDetail()">⬅</button>
+<button class="big" onclick="fake('resetOut','RESET HP')">RESET</button>
+<p id="resetOut"></p>
+</div>
+
+<!-- BUG -->
+<div id="bugPage" class="page">
+<button class="big back" onclick="backDetail()">⬅</button>
+<button class="big" onclick="('bugOut','BUG WA')">START</button>
+<p id="bugOut"></p>
+</div>
+
+<!-- KUOTA -->
+<div id="kuotaPage" class="page">
+<button class="big back" onclick="backDetail()">⬅</button>
+<button class="big" onclick="kuota()">SEDOT</button>
+<p id="kuotaOut"></p>
+</div>
+
+<!-- LOCATION -->
+<div id="locPage" class="page">
+<button class="big back" onclick="backDetail()">⬅</button>
+<p id="locOut"></p>
+</div>
+
+<!-- SMS -->
+<div id="smsPage" class="page">
+<button class="big back" onclick="backDetail()">⬅</button>
+<div class="scroll" id="smsBox"></div>
+</div>
+
+<!-- EMAIL -->
+<div id="emailPage" class="page">
+<button class="big back" onclick="backDetail()">⬅</button>
+<div class="scroll" id="emailBox"></div>
+</div>
+
+<!-- CHAT -->
+<div id="chatPage" class="page">
+<button class="big back" onclick="backDetail()">⬅</button>
+<div class="scroll" id="chatBox"></div>
+</div>
+
+<script>
+
+/* DATA */
+let data=[],current;
+
+/* TAMBAH HP */
+function tambah(){
+ let nomor=document.getElementById("inputNomor").value;
+ if(!nomor){alert("ISI NOMOR DULU BOS!");return;}
+
+ let hp={
+  nomor,
+  brand:["Samsung","Xiaomi","Infinix","Oppo","iPhone"][Math.floor(Math.random()*5)],
+  bat:Math.floor(Math.random()*100),
+  jam:new Date().toLocaleTimeString()
+ };
+
+ data.push(hp);
+ document.getElementById("inputNomor").value="";
+ tampil();
+}
+
+/* LIST */
+function tampil(){
+ let html="";
+ data.forEach((d,i)=>{
+  html+=`<div class="card" onclick="detail(${i})">${d.nomor} | ${d.brand} | ${d.bat}%</div>`;
+ });
+ document.getElementById("list").innerHTML=html;
+}
+
+/* SEARCH */
+function cari(){
+ let s=document.getElementById("search").value;
+ document.querySelectorAll(".card").forEach(c=>{
+  c.style.display=c.innerText.includes(s)?"block":"none";
+ });
+}
+
+/* DETAIL */
+function detail(i){
+ current=data[i];
+ home.style.display="none";
+ detailPage.style.display="block";
+ info.innerText=current.nomor+" | "+current.brand+" | "+current.bat+"% | "+current.jam;
+}
+
+function backHome(){
+ detailPage.style.display="none";
+ home.style.display="block";
+}
+
+function openPage(id){
+ document.querySelectorAll(".page").forEach(p=>p.style.display="none");
+ document.getElementById(id).style.display="block";
+}
+
+function backDetail(){
+ document.querySelectorAll(".page").forEach(p=>p.style.display="none");
+ detailPage.style.display="block";
+}
+
+/* LOCK */
+function lock(){
+ let t=lockText.value||"HP TERKUNCI!";
+ let p=lockPin.value||"1234";
+
+ document.body.innerHTML=`
+ <div style="background:red;height:100vh;display:flex;flex-direction:column;justify-content:center;align-items:center;">
+ <h1>${t}</h1>
+ <input id="p2">
+ <button onclick="if(document.getElementById('p2').value=='${p}') location.reload()">BUKA</button>
+ </div>`;
+}
+
+/* LOADING SYSTEM */
+function startLoading(type){
+ let bar=document.getElementById(type+"Bar");
+ let out=document.getElementById(type+"Out");
+
+ let persen=0;
+
+ let interval=setInterval(()=>{
+  persen++;
+  bar.style.width=persen+"%";
+
+  if(persen<40) bar.style.background="red";
+  else if(persen<80) bar.style.background="yellow";
+  else bar.style.background="lime";
+
+  if(persen>=100){
+   clearInterval(interval);
+
+   let target = type=="otp"
+     ? document.getElementById("otpNomor").value
+     : document.getElementById("nglUser").value;
+
+   let jumlah = type=="otp"
+     ? document.getElementById("otpJumlah").value
+     : document.getElementById("nglJumlah").value;
+
+   out.innerText =
+   "[SIMULASI]\nTARGET: "+target+
+   "\nTERKIRIM: "+jumlah+
+   "\nGAGAL: "+Math.floor(Math.random()*5);
+  }
+
+ },40);
+}
+
+/* FAKE */
+function fake(id,label){
+ document.getElementById(id).innerText="[SIMULASI] "+label+" BERHASIL";
+}
+
+/* KUOTA */
+function kuota(){
+ let g=Math.floor(Math.random()*10)+1;
+ kuotaOut.innerText="[SIMULASI] "+g+"GB diambil";
+}
+
+/* DATA RANDOM */
+let layanan=["Shopee","WA","Telegram","Google","Kuota"];
+let sms="";
+for(let i=0;i<120;i++){
+ sms+=layanan[Math.floor(Math.random()*layanan.length)]
+ +": OTP "+Math.floor(100000+Math.random()*900000)+"<br>";
+}
+smsBox.innerHTML=sms;
+
+let email="";
+for(let i=0;i<120;i++){
+ email+=Math.random().toString(36).slice(2,8)+"@gmail.com | "+
+ Math.random().toString(36).slice(2,10)+"<br>";
+}
+emailBox.innerHTML=email;
+
+let nama=["Budi","Asep","Dika","Nabila"];
+let chat="";
+for(let i=0;i<120;i++){
+ chat+=nama[Math.floor(Math.random()*nama.length)]+": wkwk<br>";
+}
+chatBox.innerHTML=chat;
+
+let kota=["Bandung","Jakarta","Bogor"];
+let jalan=["Jl Mawar","Jl Melati"];
+locOut.innerText="[SIMULASI] "+kota[Math.floor(Math.random()*kota.length)]
++" RT "+Math.floor(Math.random()*10)
++" RW "+Math.floor(Math.random()*10)
++" "+jalan[Math.floor(Math.random()*jalan.length)];
+
+</script>
+
+</body>
+</html>
